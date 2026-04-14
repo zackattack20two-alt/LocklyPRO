@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>LocklyPRO — ROI Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --font-sans: 'Inter', -apple-system, sans-serif;
+  --font-tight: 'Inter Tight', 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+
+  /* LocklyPRO True Brand Colors - matched from website & assets */
+  --lockly-dark: #1A2533;        /* dark navy header/bg */
+  --lockly-blue: #2E86C1;        /* primary brand blue */
+  --lockly-blue-mid: #3A9BD5;    /* medium sky blue - logo color */
+  --lockly-blue-light: #E8F4FC;  /* light blue tint */
+  --lockly-blue-pale: #F0F8FF;   /* very pale blue bg */
+  --lockly-teal: #56B0D8;        /* accent teal/sky blue */
+  --lockly-navy: #1D3557;        /* deep navy */
+
+  --white: #FFFFFF;
+  --gray-50: #F7F9FC;
+  --gray-100: #EDF1F7;
+  --gray-200: #D3DCE8;
+  --gray-400: #7F8FA6;
+  --gray-600: #4A5568;
+  --black: #1A202C;
+
+  --green: #1A7A50;
+  --green-light: #E6F7F0;
+  --green-mid: #27AE78;
+  --red: #C0392B;
+  --red-light: #FDECEA;
+
+  --accent: var(--lockly-blue-mid);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  font-family: var(--font-sans);
+  background: var(--gray-50);
+  color: var(--black);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* PAGE TABS */
+.page-tabs {
+  display: flex;
+  background: var(--lockly-dark);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+
+.page-tab {
+  flex: 1;
+  padding: 0 20px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.45);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  user-select: none;
+  gap: 6px;
+}
+
+.page-tab.active {
+  color: var(--white);
+  border-bottom-color: var(--lockly-teal);
+}
+
+.page-tab:hover:not(.active) { color: rgba(255,255,255,0.7); }
+
+.page { display: none; }
+.page.active { display: block; }
+
+.app {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 0 90px;
+}
+
+/* ── HEADER ────────────────────────── */
+.header {
+  background: var(--lockly-dark);
+  padding: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  padding: 14px 24px;
+  gap: 14px;
+  border-right: 1px solid rgba(255,255,255,0.08);
+}
+
+/* SVG logo replica using CSS */
+.logo-mark {
+  width: 42px;
+  height: 42px;
+  background: var(--lockly-blue-mid);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.logo-mark svg { width: 26px; height: 26px; }
+
+.header-logo-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.header-logo {
+  font-family: var(--font-tight);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--white);
+  line-height: 1;
+}
+
+.header-logo span {
+  color: var(--lockly-teal);
+}
+
+.header-sub {
+  font-size: 9px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.header-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 12px 24px;
+  gap: 3px;
+}
+
+.header-doc-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: 0.02em;
+}
+
+.header-date {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: rgba(255,255,255,0.35);
+}
+
+/* BLUE STRIPE */
+.blue-stripe {
+  height: 3px;
+  background: linear-gradient(90deg, var(--lockly-navy) 0%, var(--lockly-blue-mid) 40%, var(--lockly-teal) 100%);
+}
+
+/* ── SECTIONS ─────────────────────── */
+.section {
+  padding: 0 20px;
+  margin-top: 20px;
+}
+
+.section-title {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--lockly-blue);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 2px;
+  background: var(--lockly-teal);
+  border-radius: 1px;
+}
+
+/* INPUT CARDS */
+.inputs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.input-card {
+  background: var(--white);
+  border: 1px solid var(--gray-100);
+  border-radius: 10px;
+  padding: 16px 18px 14px;
+  border-top: 2px solid var(--lockly-blue-mid);
+}
+
+.input-card-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--gray-400);
+  margin-bottom: 8px;
+  display: block;
+}
+
+.input-value-display {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--lockly-navy);
+  letter-spacing: -0.03em;
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+}
+
+input[type=range] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--gray-100);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--lockly-blue-mid);
+  cursor: pointer;
+  border: 3px solid var(--white);
+  box-shadow: 0 0 0 1.5px var(--gray-200);
+}
+
+input[type=range]:active::-webkit-slider-thumb {
+  background: var(--lockly-teal);
+  box-shadow: 0 0 0 1.5px var(--lockly-teal);
+}
+
+.input-hint {
+  font-size: 10px;
+  color: var(--gray-400);
+  margin-top: 6px;
+  font-family: var(--font-mono);
+}
+
+/* RESULTS STRIP */
+.results-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.result-card {
+  background: var(--white);
+  border: 1px solid var(--gray-100);
+  border-radius: 10px;
+  padding: 14px 14px 12px;
+}
+
+.result-card.green {
+  background: var(--green-light);
+  border-color: rgba(26,122,80,0.2);
+  border-top: 2px solid var(--green-mid);
+}
+.result-card.blue {
+  background: var(--lockly-blue-light);
+  border-color: rgba(58,155,213,0.2);
+  border-top: 2px solid var(--lockly-blue-mid);
+}
+.result-card.teal {
+  background: #EFF8FD;
+  border-color: rgba(86,176,216,0.25);
+  border-top: 2px solid var(--lockly-teal);
+}
+
+.result-label {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--gray-400);
+  margin-bottom: 6px;
+}
+
+.result-card.green .result-label { color: var(--green); }
+.result-card.blue .result-label { color: var(--lockly-blue); }
+.result-card.teal .result-label { color: #1D7A9E; }
+
+.result-value {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--black);
+  letter-spacing: -0.02em;
+}
+
+.result-card.green .result-value { color: var(--green); }
+.result-card.blue .result-value { color: var(--lockly-navy); }
+.result-card.teal .result-value { color: #1D7A9E; }
+
+.result-sub {
+  font-size: 10px;
+  color: var(--gray-400);
+  margin-top: 3px;
+}
+
+/* SAVINGS BREAKDOWN */
+.breakdown-card {
+  background: var(--white);
+  border: 1px solid var(--gray-100);
+  border-radius: 10px;
+  padding: 18px 20px;
+}
+
+.breakdown-row {
+  display: flex;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--gray-50);
+  gap: 12px;
+}
+.breakdown-row:last-child { border-bottom: none; }
+
+.breakdown-label {
+  font-size: 12px;
+  color: var(--gray-600);
+  flex: 1;
+  min-width: 0;
+}
+
+.breakdown-bar-track {
+  width: 100px;
+  height: 5px;
+  background: var(--gray-100);
+  border-radius: 3px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.breakdown-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--lockly-blue-mid);
+  transition: width 0.35s cubic-bezier(.4,0,.2,1);
+}
+
+.breakdown-amount {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--black);
+  min-width: 72px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.breakdown-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 12px;
+  margin-top: 4px;
+  border-top: 2px solid var(--lockly-navy);
+}
+
+.breakdown-total-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--black);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.breakdown-total-val {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--green);
+}
+
+/* CASHFLOW */
+.cashflow-card {
+  background: var(--white);
+  border: 1px solid var(--gray-100);
+  border-radius: 10px;
+  padding: 18px 20px;
+}
+
+.cashflow-bars {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  height: 110px;
+  margin: 4px 0 8px;
+}
+
+.cf-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.cf-bar {
+  width: 100%;
+  border-radius: 4px;
+  transition: height 0.35s cubic-bezier(.4,0,.2,1);
+  min-height: 4px;
+}
+.cf-bar.negative { background: rgba(192,57,43,0.25); }
+.cf-bar.positive { background: var(--lockly-blue-mid); }
+
+.cf-year { font-size: 10px; color: var(--gray-400); font-weight: 600; }
+
+.cf-amount {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  text-align: center;
+}
+.cf-amount.neg { color: var(--red); }
+.cf-amount.pos { color: var(--green); }
+
+.cashflow-note { font-size: 10px; color: var(--gray-400); margin-top: 8px; }
+
+/* ASSUMPTIONS */
+.assumptions-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  background: var(--white);
+  border: 1px solid var(--gray-100);
+  border-radius: 10px;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-sans);
+}
+
+.assumptions-toggle-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--black);
+  flex: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.assumptions-toggle-sub { font-size: 11px; color: var(--gray-400); }
+
+.chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--gray-400);
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+.chevron.open { transform: rotate(180deg); }
+
+.assumptions-body {
+  display: none;
+  background: var(--white);
+  border: 1px solid var(--gray-100);
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  padding: 0 18px 16px;
+  margin-top: -10px;
+}
+.assumptions-body.open { display: block; }
+
+.assump-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--gray-50);
+  gap: 16px;
+}
+.assump-row:last-child { border-bottom: none; }
+.assump-label { font-size: 12px; color: var(--gray-600); }
+
+.assump-input {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--black);
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: 6px;
+  padding: 5px 8px;
+  width: 80px;
+  text-align: right;
+  outline: none;
+}
+.assump-input:focus { border-color: var(--lockly-blue-mid); }
+
+/* PDF BUTTON */
+.pdf-btn {
+  display: flex;
+  width: calc(100% - 40px);
+  margin: 0 20px;
+  padding: 15px;
+  background: var(--lockly-blue-mid);
+  color: var(--white);
+  border: none;
+  border-radius: 10px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 860px;
+  z-index: 99;
+  box-shadow: 0 4px 18px rgba(46,134,193,0.35);
+}
+.pdf-btn:active { opacity: 0.88; transform: translateX(-50%) scale(0.99); }
+
+/* CONTACT CARD */
+.contact-card {
+  margin: 0 20px 12px;
+  background: var(--lockly-dark);
+  border-radius: 10px;
+  padding: 20px 24px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 20px;
+  align-items: start;
+  position: relative;
+  overflow: hidden;
+}
+
+.contact-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--lockly-blue-mid), var(--lockly-teal));
+}
+
+.contact-card::after {
+  content: 'LOCKLY PRO';
+  position: absolute;
+  right: 20px;
+  bottom: -14px;
+  font-family: var(--font-tight);
+  font-size: 60px;
+  font-weight: 800;
+  color: rgba(255,255,255,0.04);
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+
+.contact-name {
+  font-family: var(--font-tight);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--white);
+  letter-spacing: 0.01em;
+}
+
+.contact-title {
+  font-size: 11px;
+  color: var(--lockly-teal);
+  margin-top: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+}
+
+.contact-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  align-items: flex-end;
+  position: relative;
+  z-index: 1;
+}
+
+.contact-line {
+  font-size: 11px;
+  color: rgba(255,255,255,0.65);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+}
+
+.contact-line a {
+  color: rgba(255,255,255,0.85);
+  text-decoration: none;
+  font-weight: 500;
+}
+.contact-line a:hover { color: var(--lockly-teal); }
+
+.contact-line .tag {
+  font-size: 9px;
+  font-family: var(--font-sans);
+  background: rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.5);
+  padding: 1px 6px;
+  border-radius: 100px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-right: 2px;
+}
+
+.contact-divider {
+  height: 1px;
+  background: rgba(255,255,255,0.08);
+  margin: 4px 0;
+  width: 100%;
+}
+
+.contact-icon {
+  width: 13px;
+  height: 13px;
+  opacity: 0.4;
+  flex-shrink: 0;
+}
+
+/* DISCLAIMER */
+.disclaimer {
+  font-size: 10px;
+  color: var(--gray-400);
+  padding: 12px 20px 20px;
+  line-height: 1.6;
+  margin-top: 4px;
+  border-top: 1px solid var(--gray-100);
+}
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ═══════════════════════════════════════
+   PAGE 2 — B2B SOLUTION OVERVIEW
+═══════════════════════════════════════ */
+
+.page2-hero {
+  background: var(--lockly-dark);
+  padding: 34px 28px 30px;
+  position: relative;
+  overflow: hidden;
+}
+
+.page2-hero::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--lockly-blue-mid), var(--lockly-teal));
+}
+
+.page2-hero-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--lockly-teal);
+  margin-bottom: 10px;
+}
+
+.page2-hero-headline {
+  font-family: var(--font-tight);
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--white);
+  line-height: 1.08;
+  max-width: 560px;
+}
+
+.page2-hero-headline em {
+  color: var(--lockly-teal);
+  font-style: normal;
+}
+
+.page2-hero-sub {
+  font-size: 13px;
+  color: rgba(255,255,255,0.6);
+  margin-top: 12px;
+  max-width: 520px;
+  line-height: 1.65;
+}
+
+.hero-bg-text {
+  position: absolute;
+  right: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-tight);
+  font-size: 120px;
+  font-weight: 800;
+  color: rgba(255,255,255,0.04);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* METRIC STRIP */
+.metric-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #222D3D;
+  border-bottom: 2px solid var(--lockly-teal);
+}
+
+.metric-item {
+  padding: 16px 14px;
+  border-right: 1px solid rgba(255,255,255,0.06);
+  text-align: center;
+}
+.metric-item:last-child { border-right: none; }
+
+.metric-num {
+  font-family: var(--font-tight);
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--white);
+}
+.metric-num span { color: var(--lockly-teal); }
+
+.metric-label {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.4);
+  margin-top: 3px;
+}
+
+/* FEATURE CARDS */
+.features-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.feature-card {
+  background: var(--white);
+  border: 1px solid var(--gray-100);
+  border-radius: 10px;
+  padding: 18px 18px 16px;
+  border-top: 3px solid var(--lockly-blue-mid);
+}
+
+.feature-card.teal-top { border-top-color: var(--lockly-teal); }
+
+.feature-icon {
+  width: 34px;
+  height: 34px;
+  background: var(--lockly-blue-light);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.feature-card.teal-top .feature-icon { background: #EBF7FC; }
+
+.feature-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--lockly-navy);
+  margin-bottom: 5px;
+}
+.feature-card.teal-top .feature-name { color: #1D7A9E; }
+
+.feature-desc {
+  font-size: 12px;
+  color: var(--gray-600);
+  line-height: 1.55;
+}
+
+/* OS LAYERS */
+.os-card {
+  background: var(--white);
+  border: 1px solid var(--gray-100);
+  border-radius: 10px;
+  padding: 20px 22px 18px;
+}
+
+.os-title {
+  font-family: var(--font-tight);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--lockly-navy);
+  margin-bottom: 4px;
+}
+.os-title span { color: var(--lockly-teal); }
+
+.os-sub { font-size: 11px; color: var(--gray-400); margin-bottom: 16px; line-height: 1.5; }
+
+.os-layers { display: flex; flex-direction: column; gap: 5px; }
+
+.os-layer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 7px;
+  background: var(--lockly-blue-pale);
+}
+
+.os-layer.dark { background: var(--lockly-navy); }
+.os-layer.mid { background: rgba(46,134,193,0.1); }
+.os-layer.light { background: var(--lockly-blue-pale); }
+
+.os-layer-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--lockly-blue);
+  min-width: 130px;
+  text-transform: uppercase;
+}
+.os-layer.dark .os-layer-label { color: var(--white); }
+
+.os-layer-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+
+.chip {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 100px;
+  background: rgba(46,134,193,0.12);
+  color: var(--lockly-blue);
+}
+.os-layer.dark .chip { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.85); }
+.chip.teal { background: #E0F3FA; color: #1D7A9E; }
+
+/* COMPARE TABLE */
+.compare-card {
+  background: var(--white);
+  border: 1px solid var(--gray-100);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.compare-header {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  background: var(--lockly-dark);
+  padding: 10px 16px;
+  gap: 8px;
+}
+
+.compare-col-head {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.45);
+  text-align: center;
+}
+.compare-col-head:first-child { text-align: left; color: rgba(255,255,255,0.7); }
+.compare-col-head.highlight { color: var(--lockly-teal); }
+
+.compare-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  padding: 9px 16px;
+  gap: 8px;
+  border-bottom: 1px solid var(--gray-50);
+  align-items: center;
+}
+.compare-row:last-child { border-bottom: none; }
+.compare-row:nth-child(even) { background: var(--gray-50); }
+
+.compare-feature { font-size: 11.5px; color: var(--gray-600); }
+.compare-val { text-align: center; font-size: 15px; }
+.check { color: var(--lockly-blue-mid); }
+.check-teal { color: var(--lockly-teal); }
+.cross { color: var(--gray-200); }
+
+/* CASE STUDY */
+.case-card {
+  background: var(--lockly-dark);
+  border-radius: 10px;
+  padding: 20px 22px;
+  position: relative;
+  overflow: hidden;
+}
+.case-card::before {
+  content: '"';
+  position: absolute;
+  top: -24px; left: 16px;
+  font-family: Georgia, serif;
+  font-size: 160px;
+  color: rgba(255,255,255,0.05);
+  line-height: 1;
+}
+
+.case-quote {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--white);
+  line-height: 1.55;
+  margin-bottom: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+.case-source {
+  font-size: 11px;
+  color: var(--lockly-teal);
+  font-weight: 600;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.case-attrs { display: flex; gap: 20px; flex-wrap: wrap; }
+
+.case-attr { text-align: center; }
+
+.case-attr-num {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--lockly-teal);
+}
+
+.case-attr-label {
+  font-size: 9px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.4);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 2px;
+}
+
+/* PROCESS STEPS */
+.steps-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.step-card {
+  background: var(--white);
+  border: 1px solid var(--gray-100);
+  border-radius: 10px;
+  padding: 16px 14px;
+  text-align: center;
+  position: relative;
+}
+
+.step-num {
+  font-family: var(--font-tight);
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--lockly-blue-pale);
+  line-height: 1;
+  position: absolute;
+  top: 10px; right: 12px;
+}
+
+.step-icon-wrap {
+  width: 38px;
+  height: 38px;
+  background: var(--lockly-blue-mid);
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 10px;
+}
+
+.step-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--lockly-navy);
+  margin-bottom: 4px;
+}
+
+.step-desc { font-size: 11px; color: var(--gray-400); line-height: 1.5; }
+
+/* PRINT */
+@media print {
+  .page-tabs { display: none !important; }
+  .page { display: block !important; page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .header { position: static; background: var(--lockly-dark) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .blue-stripe { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pdf-btn { display: none; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .app { padding-bottom: 20px; }
+  .result-card.green { background: var(--green-light) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .result-card.blue { background: var(--lockly-blue-light) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .metric-strip, .page2-hero, .contact-card, .compare-header, .case-card, .os-layer.dark { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+
+<!-- TABS -->
+<div class="page-tabs">
+  <div class="page-tab active" onclick="switchPage('p1', this)">
+    <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor"><path d="M3 3h4v4H3zm6 0h4v4H9zM3 9h4v4H3zm6 0h4v4H9z"/></svg>
+    ROI Calculator
+  </div>
+  <div class="page-tab" onclick="switchPage('p2', this)">
+    <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zM2 8a6 6 0 1112 0A6 6 0 012 8z"/><path d="M8 4a.5.5 0 01.5.5V8l2.5 1.5-.5.866L7.5 8.866V4.5A.5.5 0 018 4z"/></svg>
+    LocklyPRO Solution
+  </div>
+</div>
+
+<!-- ═══════════════ PAGE 1 ═══════════════ -->
+<div class="page active" id="p1">
+<div class="app">
+
+  <div class="header">
+    <div class="header-brand">
+      <div class="logo-mark">
+        <svg viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="13" cy="10" r="5" stroke="white" stroke-width="2"/>
+          <path d="M8 15.5C8 15.5 8 22 13 22C18 22 18 15.5 18 15.5" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="13" cy="10" r="2" fill="white"/>
+        </svg>
+      </div>
+      <div class="header-logo-wrap">
+        <div class="header-logo">LOCKLY <span>PRO</span></div>
+        <div class="header-sub">Total Access Solution</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-doc-title">Multifamily ROI Calculator</div>
+      <div class="header-date" id="header-date"></div>
+    </div>
+  </div>
+  <div class="blue-stripe"></div>
+
+  <div class="section">
+    <div class="section-title">Property inputs</div>
+    <div class="inputs-grid">
+      <div class="input-card">
+        <span class="input-card-label">Total units</span>
+        <div class="input-value-display" id="disp-units">250</div>
+        <input type="range" id="inp-units" min="50" max="600" step="10" value="250" oninput="recalc()">
+        <div class="input-hint">50 – 600 units</div>
+      </div>
+      <div class="input-card">
+        <span class="input-card-label">Avg monthly rent</span>
+        <div class="input-value-display" id="disp-rent">$1,850</div>
+        <input type="range" id="inp-rent" min="800" max="4000" step="50" value="1850" oninput="recalc()">
+        <div class="input-hint">$800 – $4,000 / mo</div>
+      </div>
+      <div class="input-card">
+        <span class="input-card-label">Annual turnover rate</span>
+        <div class="input-value-display" id="disp-turnover">50%</div>
+        <input type="range" id="inp-turnover" min="20" max="90" step="5" value="50" oninput="recalc()">
+        <div class="input-hint">% of units turning / yr</div>
+      </div>
+      <div class="input-card">
+        <span class="input-card-label">Avg turn time (days)</span>
+        <div class="input-value-display" id="disp-turndays">6 days</div>
+        <input type="range" id="inp-turndays" min="3" max="21" step="1" value="6" oninput="recalc()">
+        <div class="input-hint">Days vacant between residents</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Financial summary</div>
+    <div class="results-strip">
+      <div class="result-card green">
+        <div class="result-label">Annual savings</div>
+        <div class="result-value" id="r-savings">$65,054</div>
+        <div class="result-sub">vs. current ops</div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">Year 1 investment</div>
+        <div class="result-value" id="r-invest">$92,750</div>
+        <div class="result-sub">hardware + install</div>
+      </div>
+      <div class="result-card teal">
+        <div class="result-label">Payback period</div>
+        <div class="result-value" id="r-payback">18.5 mo</div>
+        <div class="result-sub">steady-state</div>
+      </div>
+      <div class="result-card blue">
+        <div class="result-label">3-year ROI</div>
+        <div class="result-value" id="r-roi">76.7%</div>
+        <div class="result-sub" id="r-npv">NPV $46,955</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="two-col">
+      <div>
+        <div class="section-title">Where the savings come from</div>
+        <div class="breakdown-card">
+          <div id="breakdown-rows"></div>
+          <div class="breakdown-total">
+            <span class="breakdown-total-label">Total annual savings</span>
+            <span class="breakdown-total-val" id="bd-total">$65,054</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="section-title">3-year cash flow</div>
+        <div class="cashflow-card">
+          <div class="cashflow-bars" id="cf-bars"></div>
+          <div class="cashflow-note">Year 0 = upfront investment. Year 1 savings ramp at 75% due to rollout.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Model assumptions</div>
+    <button class="assumptions-toggle" onclick="toggleAssumptions(this)">
+      <svg class="chevron" id="assump-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M4 6l4 4 4-4"/>
+      </svg>
+      <span class="assumptions-toggle-label">Performance &amp; cost assumptions</span>
+      <span class="assumptions-toggle-sub">Tap to review or customize</span>
+    </button>
+    <div class="assumptions-body" id="assump-body">
+      <div class="assump-row"><span class="assump-label">Turn-time reduction</span><input class="assump-input" id="a-turnred" type="text" value="25%" onchange="recalc()"></div>
+      <div class="assump-row"><span class="assump-label">Lockout reduction</span><input class="assump-input" id="a-lockred" type="text" value="45%" onchange="recalc()"></div>
+      <div class="assump-row"><span class="assump-label">Staff time reduction</span><input class="assump-input" id="a-staffred" type="text" value="35%" onchange="recalc()"></div>
+      <div class="assump-row"><span class="assump-label">Rekey elimination</span><input class="assump-input" id="a-rekeyed" type="text" value="75%" onchange="recalc()"></div>
+      <div class="assump-row"><span class="assump-label">Rekey cost per turn ($)</span><input class="assump-input" id="a-rekey" type="text" value="$150" onchange="recalc()"></div>
+      <div class="assump-row"><span class="assump-label">Staff wage ($/hr)</span><input class="assump-input" id="a-wage" type="text" value="$32" onchange="recalc()"></div>
+      <div class="assump-row"><span class="assump-label">Hardware per door ($)</span><input class="assump-input" id="a-hw" type="text" value="$220" onchange="recalc()"></div>
+      <div class="assump-row"><span class="assump-label">Install per door ($)</span><input class="assump-input" id="a-install" type="text" value="$110" onchange="recalc()"></div>
+      <div class="assump-row"><span class="assump-label">Software OPEX / door / yr</span><input class="assump-input" id="a-opex" type="text" value="$18" onchange="recalc()"></div>
+      <div class="assump-row"><span class="assump-label">Year 1 ramp factor</span><input class="assump-input" id="a-ramp" type="text" value="75%" onchange="recalc()"></div>
+      <div class="assump-row"><span class="assump-label">Discount rate (NPV)</span><input class="assump-input" id="a-disc" type="text" value="8%" onchange="recalc()"></div>
+    </div>
+  </div>
+
+  <!-- CONTACT CARD -->
+  <div class="section" style="margin-bottom:14px;">
+    <div class="section-title">Your LocklyPRO Representative</div>
+  </div>
+  <div class="contact-card">
+    <div class="contact-left">
+      <div class="contact-name">Zack Skidmore</div>
+      <div class="contact-title">Eastern Region Sales Director</div>
+    </div>
+    <div class="contact-lines">
+      <div class="contact-line">
+        <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.22 1.2 2 2 0 012.22 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.09a16 16 0 006 6l.56-.56a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92v2z"/></svg>
+        <a href="tel:+17046787184">704.678.7184</a>
+      </div>
+      <div class="contact-line">
+        <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <a href="mailto:zackskidmore@lockly.com">zackskidmore@lockly.com</a>
+      </div>
+      <div class="contact-line">
+        <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+        <a href="https://www.locklypro.com" target="_blank">www.locklypro.com</a>
+      </div>
+      <div class="contact-divider"></div>
+      <div class="contact-line">
+        <span class="tag">Support</span>
+        <a href="tel:+16692328544">669-232-8544</a>
+        <span style="color:rgba(255,255,255,0.25)">·</span>
+        <a href="mailto:prosupport@lockly.com">prosupport@lockly.com</a>
+      </div>
+      <div class="contact-line">
+        <span class="tag">Orders</span>
+        <a href="tel:+15102889928">510-288-9928</a>
+        <span style="color:rgba(255,255,255,0.25)">·</span>
+        <a href="mailto:proorders@lockly.com">Proorders@lockly.com</a>
+      </div>
+      <div class="contact-line">
+        <span class="tag">Care</span>
+        <a href="tel:+15102889928">510-288-9928</a>
+      </div>
+    </div>
+  </div>
+
+  <p class="disclaimer">
+    This calculator provides estimated projections based on industry benchmarks and operator-entered property data. Actual results will vary based on property class, resident profile, existing workflows, and deployment scope. LocklyPRO savings assumptions are derived from multifamily operator deployments and case studies, including The George Apartments (194-unit FlyLock/Van Metre project). This document is not a guarantee of financial performance and is intended for qualified B2B evaluation purposes only.
+  </p>
+
+</div>
+
+<button class="pdf-btn" onclick="window.print()">
+  <svg viewBox="0 0 20 20" fill="currentColor" width="15" height="15"><path fill-rule="evenodd" d="M5 4a2 2 0 012-2h6a1 1 0 01.707.293l4 4A1 1 0 0118 7v9a2 2 0 01-2 2H7a2 2 0 01-2-2V4zm8 0v3h3l-3-3zm-3 8a1 1 0 102 0V9.414l.293.293a1 1 0 001.414-1.414l-2-2a1 1 0 00-1.414 0l-2 2a1 1 0 001.414 1.414L10 9.414V12z" clip-rule="evenodd"/></svg>
+  Save / Print as PDF
+</button>
+</div>
+
+<!-- ═══════════════ PAGE 2 ═══════════════ -->
+<div class="page" id="p2">
+<div class="app">
+
+  <div class="page2-hero">
+    <div class="hero-bg-text">PRO</div>
+    <div class="page2-hero-eyebrow">For Property Managers, Owners & Integrators</div>
+    <div class="page2-hero-headline">One Platform.<br><em>Total Access Control.</em></div>
+    <div class="page2-hero-sub">LocklyPRO is a B2B access control solution built for multifamily operators, integrators, and enterprise property portfolios — combining commercial-grade hardware with LocklyOS cloud software to reduce operational cost, eliminate manual workflows, and protect NOI.</div>
+  </div>
+
+  <!-- METRICS STRIP -->
+  <div class="metric-strip">
+    <div class="metric-item">
+      <div class="metric-num">75<span>%</span></div>
+      <div class="metric-label">Fewer Lockout Calls</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-num">2–3<span>×</span></div>
+      <div class="metric-label">Faster Unit Turns</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-num">$0</div>
+      <div class="metric-label">Rekeying Per Turnover</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-num">194</div>
+      <div class="metric-label">Doors Deployed — The George</div>
+    </div>
+  </div>
+
+  <!-- B2B VALUE PROP SECTION -->
+  <div class="section">
+    <div class="section-title">Why operators choose LocklyPRO over the competition</div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#2E86C1" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="feature-name">Eliminate Rekeying at Scale</div>
+        <div class="feature-desc">Digital credentials expire automatically on lease-end. No locksmith, no delay, no $150–250 per-unit cost. At 200 units with 50% turnover, that's $15,000–$25,000/year back to NOI.</div>
+      </div>
+      <div class="feature-card teal-top">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#56B0D8" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <div class="feature-name">Portfolio-Level Dashboard</div>
+        <div class="feature-desc">LocklyOS gives your property management team a single view across all buildings and units — access logs, battery alerts, door status, and credential management without switching systems.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#2E86C1" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        </div>
+        <div class="feature-name">Maintenance Staff Efficiency</div>
+        <div class="feature-desc">Scheduled and time-limited access codes replace master key risk. Contractors, vendors, and service techs get scoped access without property management being onsite. Recover 10–15 hrs/week in staff time.</div>
+      </div>
+      <div class="feature-card teal-top">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#56B0D8" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <div class="feature-name">Audit Trail & Compliance</div>
+        <div class="feature-desc">Every credential event is timestamped and stored. Full access history for Fair Housing compliance, liability protection, and incident documentation — accessed directly from LocklyOS or via API export.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#2E86C1" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+        </div>
+        <div class="feature-name">PMS Integration Ready</div>
+        <div class="feature-desc">Native integrations with Yardi, Entrata, RealPage, and ResMan. Lease events trigger automatic credential updates — no manual re-provisioning, no double data entry, no human error at move-in/out.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#2E86C1" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        </div>
+        <div class="feature-name">Commercial-Grade Hardware</div>
+        <div class="feature-desc">ADA-compliant, UL10C/ETL fire-rated, IP54 weather-sealed, 45-min fire tested. Built to ANSI Grade 2. Supports retrofit and new construction with no door prep required for Lockly-to-Lockly upgrades.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOCKLYOS ARCHITECTURE -->
+  <div class="section">
+    <div class="section-title">LocklyOS Platform — How it works</div>
+    <div class="os-card">
+      <div class="os-title">LOCKLY<span>OS</span> — The Operations Layer</div>
+      <div class="os-sub">Cloud-based access management platform hosted on AWS. Connects every door, credential, and access event to one dashboard — enabling property managers to operate smarter, not harder.</div>
+      <div class="os-layers">
+        <div class="os-layer dark">
+          <div class="os-layer-label">MANAGER DASHBOARD</div>
+          <div class="os-layer-chips">
+            <span class="chip">Portfolio View</span>
+            <span class="chip">Real-Time Alerts</span>
+            <span class="chip">Audit Reports</span>
+            <span class="chip">API / Webhooks</span>
+            <span class="chip">Multi-Property</span>
+          </div>
+        </div>
+        <div class="os-layer mid">
+          <div class="os-layer-label">CREDENTIAL MGMT</div>
+          <div class="os-layer-chips">
+            <span class="chip">eKeys & eBadges</span>
+            <span class="chip">Digital Issuance</span>
+            <span class="chip">Time-Bound Access</span>
+            <span class="chip">Offline Codes</span>
+            <span class="chip teal">Auto-Expire on Move-Out</span>
+          </div>
+        </div>
+        <div class="os-layer mid">
+          <div class="os-layer-label">PMS INTEGRATIONS</div>
+          <div class="os-layer-chips">
+            <span class="chip">Yardi</span>
+            <span class="chip">Entrata</span>
+            <span class="chip">RealPage</span>
+            <span class="chip">ResMan</span>
+            <span class="chip teal">Alarm.com / Z-Wave</span>
+          </div>
+        </div>
+        <div class="os-layer light">
+          <div class="os-layer-label">HARDWARE LAYER</div>
+          <div class="os-layer-chips">
+            <span class="chip">Unit Doors</span>
+            <span class="chip">Amenity Access</span>
+            <span class="chip">Common Areas</span>
+            <span class="chip">Ingress / TapCom</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPETITIVE COMPARE -->
+  <div class="section">
+    <div class="section-title">How LocklyPRO compares</div>
+    <div class="compare-card">
+      <div class="compare-header">
+        <div class="compare-col-head">Capability</div>
+        <div class="compare-col-head highlight">LocklyPRO</div>
+        <div class="compare-col-head">Legacy Locks</div>
+        <div class="compare-col-head">Other Smart Locks</div>
+      </div>
+      <div class="compare-row"><div class="compare-feature">Zero-rekey turnover workflow</div><div class="compare-val check-teal">★</div><div class="compare-val cross">—</div><div class="compare-val cross">—</div></div>
+      <div class="compare-row"><div class="compare-feature">Native PMS integration (Yardi, Entrata, RealPage)</div><div class="compare-val check-teal">★</div><div class="compare-val cross">—</div><div class="compare-val">◑</div></div>
+      <div class="compare-row"><div class="compare-feature">Auto-expire credentials on lease end</div><div class="compare-val check-teal">★</div><div class="compare-val cross">—</div><div class="compare-val">◑</div></div>
+      <div class="compare-row"><div class="compare-feature">Portfolio-level operator dashboard</div><div class="compare-val check-teal">★</div><div class="compare-val cross">—</div><div class="compare-val check">✓</div></div>
+      <div class="compare-row"><div class="compare-feature">ADA-compliant interconnected hardware</div><div class="compare-val check-teal">★</div><div class="compare-val">◑</div><div class="compare-val">◑</div></div>
+      <div class="compare-row"><div class="compare-feature">UL10C fire rated (45 min)</div><div class="compare-val check-teal">★</div><div class="compare-val check">✓</div><div class="compare-val cross">—</div></div>
+      <div class="compare-row"><div class="compare-feature">Offline access codes (no Wi-Fi needed)</div><div class="compare-val check-teal">★</div><div class="compare-val cross">—</div><div class="compare-val">◑</div></div>
+      <div class="compare-row"><div class="compare-feature">Vertically integrated (hardware + software + support)</div><div class="compare-val check-teal">★</div><div class="compare-val cross">—</div><div class="compare-val cross">—</div></div>
+    </div>
+    <div style="font-size:10px; color:var(--gray-400); margin-top:6px; padding: 0 2px;">★ Full capability &nbsp;&nbsp; ✓ Partial/available &nbsp;&nbsp; ◑ Limited or third-party &nbsp;&nbsp; — Not available</div>
+  </div>
+
+  <!-- CASE STUDY - REAL ONE FROM THE PDF -->
+  <div class="section">
+    <div class="section-title">Real deployment — The George Apartments, Wheaton, MD</div>
+    <div class="case-card">
+      <div class="case-quote">"I thought this was going to be a nightmare because there are so many units. Thank you for making my life easier."</div>
+      <div class="case-source">— Polly Smith, Building Manager, The George Apartments (Van Metre Management Co.)</div>
+      <div class="case-attrs">
+        <div class="case-attr"><div class="case-attr-num">194</div><div class="case-attr-label">Doors Retrofitted</div></div>
+        <div class="case-attr"><div class="case-attr-num">2</div><div class="case-attr-label">Hardware Issues (total)</div></div>
+        <div class="case-attr"><div class="case-attr-num">On-Time</div><div class="case-attr-label">Delivery & Install</div></div>
+        <div class="case-attr"><div class="case-attr-num">FlyLock</div><div class="case-attr-label">Channel Partner</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEPLOYMENT PROCESS -->
+  <div class="section">
+    <div class="section-title">How we deploy</div>
+    <div class="steps-row">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div class="step-icon-wrap">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="white" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </div>
+        <div class="step-title">Scope & Spec</div>
+        <div class="step-desc">Door audit, hardware spec, integration mapping, and custom quote for your portfolio.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div class="step-icon-wrap">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="white" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div class="step-title">Pilot Phase</div>
+        <div class="step-desc">10–20 unit phased rollout with staff training, LocklyOS setup, and PMS connection.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div class="step-icon-wrap">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="white" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <div class="step-title">Full Rollout</div>
+        <div class="step-desc">Community-wide deployment with credential automation live and management team trained.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <div class="step-icon-wrap">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="white" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="step-title">Ongoing Support</div>
+        <div class="step-desc">Dedicated account rep, lifetime tech support line, 2-year hardware warranty, continuous updates.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT CARD -->
+  <div class="section" style="margin-bottom:14px;">
+    <div class="section-title">Ready to build a business case for your property?</div>
+  </div>
+  <div class="contact-card">
+    <div class="contact-left">
+      <div class="contact-name">Zack Skidmore</div>
+      <div class="contact-title">Eastern Region Sales Director</div>
+    </div>
+    <div class="contact-lines">
+      <div class="contact-line">
+        <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.22 1.2 2 2 0 012.22 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.09a16 16 0 006 6l.56-.56a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92v2z"/></svg>
+        <a href="tel:+17046787184">704.678.7184</a>
+      </div>
+      <div class="contact-line">
+        <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <a href="mailto:zackskidmore@lockly.com">zackskidmore@lockly.com</a>
+      </div>
+      <div class="contact-line">
+        <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+        <a href="https://www.locklypro.com" target="_blank">www.locklypro.com</a>
+      </div>
+      <div class="contact-divider"></div>
+      <div class="contact-line">
+        <span class="tag">Support</span>
+        <a href="tel:+16692328544">669-232-8544</a>
+        <span style="color:rgba(255,255,255,0.25)">·</span>
+        <a href="mailto:prosupport@lockly.com">prosupport@lockly.com</a>
+      </div>
+      <div class="contact-line">
+        <span class="tag">Orders</span>
+        <a href="tel:+15102889928">510-288-9928</a>
+        <span style="color:rgba(255,255,255,0.25)">·</span>
+        <a href="mailto:proorders@lockly.com">Proorders@lockly.com</a>
+      </div>
+      <div class="contact-line">
+        <span class="tag">Care</span>
+        <a href="tel:+15102889928">510-288-9928</a>
+      </div>
+    </div>
+  </div>
+
+  <p class="disclaimer">
+    LocklyPRO is Lockly's B2B commercial division, offering wire-free access control solutions for multifamily, student housing, hospitality, and commercial properties. All hardware specs and integrations subject to change. Performance metrics referenced are sourced from deployed operator case studies. Contact your regional representative for current pricing, availability, and integration compatibility. LocklyPRO / SMARTEC — West Milford, NJ.
+  </p>
+
+</div>
+
+<button class="pdf-btn" onclick="window.print()">
+  <svg viewBox="0 0 20 20" fill="currentColor" width="15" height="15"><path fill-rule="evenodd" d="M5 4a2 2 0 012-2h6a1 1 0 01.707.293l4 4A1 1 0 0118 7v9a2 2 0 01-2 2H7a2 2 0 01-2-2V4zm8 0v3h3l-3-3zm-3 8a1 1 0 102 0V9.414l.293.293a1 1 0 001.414-1.414l-2-2a1 1 0 00-1.414 0l-2 2a1 1 0 001.414 1.414L10 9.414V12z" clip-rule="evenodd"/></svg>
+  Save / Print as PDF
+</button>
+</div>
+
+<script>
+function switchPage(id, tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.page-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  tab.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+document.getElementById('header-date').textContent = new Date().toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+
+function parseVal(id) {
+  const raw = document.getElementById(id).value.replace(/[$,%]/g,'').trim();
+  return parseFloat(raw) || 0;
+}
+function pct(id) { return parseVal(id) / 100; }
+function fmt(n) { return '$' + Math.round(Math.abs(n)).toLocaleString(); }
+function fmtSigned(n) { return (n < 0 ? '-$' : '$') + Math.round(Math.abs(n)).toLocaleString(); }
+
+function recalc() {
+  const units = +document.getElementById('inp-units').value;
+  const rent = +document.getElementById('inp-rent').value;
+  const turnoverPct = +document.getElementById('inp-turnover').value / 100;
+  const turnDays = +document.getElementById('inp-turndays').value;
+
+  document.getElementById('disp-units').textContent = units;
+  document.getElementById('disp-rent').textContent = '$' + rent.toLocaleString();
+  document.getElementById('disp-turnover').textContent = Math.round(turnoverPct*100) + '%';
+  document.getElementById('disp-turndays').textContent = turnDays + ' days';
+
+  const turnRed = pct('a-turnred');
+  const lockRed = pct('a-lockred');
+  const staffRed = pct('a-staffred');
+  const rekeyPct = pct('a-rekeyed');
+  const rekey = parseVal('a-rekey');
+  const wage = parseVal('a-wage');
+  const hwCost = parseVal('a-hw');
+  const installCost = parseVal('a-install');
+  const opexDoor = parseVal('a-opex');
+  const ramp = pct('a-ramp');
+  const disc = pct('a-disc');
+
+  const dailyRent = rent / 30;
+  const turnsPerYear = units * turnoverPct;
+  const lockoutsPerMonth = units / 25;
+
+  const rekeyElim = turnsPerYear * rekey * rekeyPct;
+  const staffSavings = (units * 0.3) * wage * 12 * staffRed;
+  const turnRevLift = turnsPerYear * turnDays * dailyRent * turnRed;
+  const lockoutSavings = lockoutsPerMonth * 12 * (95 + wage) * lockRed;
+  const turnCostSavings = turnsPerYear * rekey * rekeyPct * turnRed;
+  const totalSavings = rekeyElim + staffSavings + turnRevLift + lockoutSavings + turnCostSavings;
+
+  const invest = units * (hwCost + installCost + 25) + 1500 + 2500;
+  const opex = units * opexDoor + 500;
+  const y1Net = totalSavings * ramp - opex;
+  const y2Net = totalSavings - opex;
+  const y3Net = totalSavings - opex;
+  const payback = (invest / (totalSavings - opex)) * 12;
+  const roi3 = (y1Net + y2Net + y3Net - invest) / invest;
+  const npv = -invest + y1Net/(1+disc) + y2Net/Math.pow(1+disc,2) + y3Net/Math.pow(1+disc,3);
+
+  document.getElementById('r-savings').textContent = fmt(totalSavings);
+  document.getElementById('r-invest').textContent = fmt(invest);
+  document.getElementById('r-payback').textContent = payback > 0 ? payback.toFixed(1) + ' mo' : '< 12 mo';
+  document.getElementById('r-roi').textContent = (roi3*100).toFixed(1) + '%';
+  document.getElementById('r-npv').textContent = 'NPV ' + fmt(Math.max(0, npv));
+  document.getElementById('bd-total').textContent = fmt(totalSavings);
+
+  const rows = [
+    ['Rekey elimination', rekeyElim],
+    ['Staff time savings', staffSavings],
+    ['Turn-time revenue lift', turnRevLift],
+    ['Lockout reduction', lockoutSavings],
+    ['Turn cost reduction', turnCostSavings],
+  ].sort((a,b) => b[1]-a[1]);
+
+  const maxS = rows[0][1];
+  let html = '';
+  rows.forEach(([label, val]) => {
+    const w = Math.round(val/maxS*100);
+    html += `<div class="breakdown-row">
+      <span class="breakdown-label">${label}</span>
+      <div class="breakdown-bar-track"><div class="breakdown-bar-fill" style="width:${w}%"></div></div>
+      <span class="breakdown-amount">${fmt(val)}</span>
+    </div>`;
+  });
+  document.getElementById('breakdown-rows').innerHTML = html;
+
+  const cfs = [
+    { label:'Year 0', val: -invest },
+    { label:'Year 1', val: y1Net },
+    { label:'Year 2', val: y2Net },
+    { label:'Year 3', val: y3Net },
+  ];
+  const maxAbs = Math.max(...cfs.map(c => Math.abs(c.val)));
+  let cfHtml = '';
+  cfs.forEach(c => {
+    const h = Math.max(6, Math.round(Math.abs(c.val) / maxAbs * 88));
+    const neg = c.val < 0;
+    cfHtml += `<div class="cf-col">
+      <span class="cf-amount ${neg?'neg':'pos'}">${fmtSigned(c.val)}</span>
+      <div class="cf-bar ${neg?'negative':'positive'}" style="height:${h}px"></div>
+      <span class="cf-year">${c.label}</span>
+    </div>`;
+  });
+  document.getElementById('cf-bars').innerHTML = cfHtml;
+}
+
+function toggleAssumptions(btn) {
+  const body = document.getElementById('assump-body');
+  const chevron = document.getElementById('assump-chevron');
+  const open = body.classList.toggle('open');
+  chevron.classList.toggle('open', open);
+  if (open) btn.style.borderRadius = '10px 10px 0 0';
+  else btn.style.borderRadius = '10px';
+}
+
+recalc();
+</script>
+</body>
+</html>
